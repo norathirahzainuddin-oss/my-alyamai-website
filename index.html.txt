@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Integration Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .calculator-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #495057;
+            display: none;
+        }
+        .note {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>Integration Calculator</h2>
+    
+    <div class="input-group">
+        <label for="function">Function f(x)</label>
+        <input type="text" id="function" value="x * x" placeholder="e.g., x * x + 2">
+        <div class="note">Use JS syntax. Multiplication requires * (e.g., 2*x). Math functions use Math.sin(x), Math.exp(x), etc.</div>
+    </div>
+
+    <div class="input-group">
+        <label for="lowerBound">Lower Bound (a)</label>
+        <input type="number" id="lowerBound" value="0" step="any">
+    </div>
+
+    <div class="input-group">
+        <label for="upperBound">Upper Bound (b)</label>
+        <input type="number" id="upperBound" value="3" step="any">
+    </div>
+
+    <button onclick="calculateIntegration()">Calculate Area</button>
+
+    <div class="result-box" id="resultBox">
+        Result: <span id="resultValue">0</span>
+    </div>
+</div>
+
+<script>
+    function calculateIntegration() {
+        const funcString = document.getElementById('function').value;
+        const a = parseFloat(document.getElementById('lowerBound').value);
+        const b = parseFloat(document.getElementById('upperBound').value);
+        const resultBox = document.getElementById('resultBox');
+        const resultValue = document.getElementById('resultValue');
+
+        // Input Validation
+        if (isNaN(a) || isNaN(b)) {
+            alert("Please enter valid numbers for the bounds.");
+            return;
+        }
+
+        try {
+            // Create a safe JS function from the user string input
+            // WARNING: Using Function() with user input is generally risky in production, 
+            // but perfectly fine for a personal/standalone educational project.
+            const f = new Function('x', `return ${funcString};`);
+            
+            // Numerical integration using Trapezoidal Rule
+            const n = 10000; // Number of intervals for precision
+            const h = (b - a) / n;
+            let sum = 0.5 * (f(a) + f(b));
+
+            for (let i = 1; i < n; i++) {
+                let x = a + i * h;
+                sum += f(x);
+            }
+
+            let area = sum * h;
+
+            // Rounding to fix floating point math quirks (e.g., 9.00000000002)
+            area = Math.round(area * 100000) / 100000;
+
+            // Display Result
+            resultValue.innerText = area;
+            resultBox.style.display = 'block';
+
+        } catch (error) {
+            alert("Error parsing the function. Make sure it uses valid JavaScript math syntax.");
+        }
+    }
+</script>
+
+</body>
+</html>
